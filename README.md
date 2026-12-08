@@ -11,9 +11,8 @@ Aplicación web **Full Stack** para la gestión personal de tareas. Cada usuario
 | Aplicación (frontend, Vercel) | https://frontend-jair-9814.vercel.app/ |
 | API (backend, Render) | https://task-flow-cvpm.onrender.com/api/health |
 | Base de datos | MongoDB Atlas |
-| Repositorio | _pega aquí el enlace de GitHub_ |
 
-> El backend está en el plan gratuito de Render: si lleva un rato sin uso, la primera petición puede tardar en responder mientras el servicio se reactiva.
+
 
 ## Informe
 
