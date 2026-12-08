@@ -63,10 +63,6 @@ Los datos se almacenan en MongoDB Atlas (la base es la que indica `MONGODB_URI`)
 - **`attachments`**: archivos adjuntos de cada tarea (con su `user` y su `task`).
 - **`notifications`**: avisos de cada usuario.
 
-Las capturas de Atlas del informe muestran que la contraseña aparece solo como hash y que cada tarea queda asociada a su usuario.
-
-![Colección users en Atlas](docs/capturas/12-atlas-users.png)
-![Colección tasks en Atlas](docs/capturas/13-atlas-tasks.png)
 
 ---
 
