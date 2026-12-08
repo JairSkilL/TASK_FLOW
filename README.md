@@ -1,176 +1,269 @@
 # TaskFlow
-
-Aplicación web **Full Stack** para la gestión personal de tareas. Cada usuario se registra, inicia sesión y administra únicamente sus propias tareas: crearlas, editarlas, completarlas y eliminarlas.
-
-**Stack:** Node.js · TypeScript · Express · MongoDB (Mongoose) · Next.js + React · API REST · JWT · bcrypt
-
-## Enlaces
-
-| | |
-|---|---|
-| Aplicación (frontend, Vercel) | https://frontend-jair-9814.vercel.app/ |
-| API (backend, Render) | https://task-flow-cvpm.onrender.com/api/health |
-| Base de datos | MongoDB Atlas |
-
-
-
-## Informe
-
-### 1. Descripción general
-
-TaskFlow permite crear una cuenta con correo y contraseña (el teléfono es opcional), iniciar sesión y gestionar tareas desde un panel principal. El dashboard resume las tareas pendientes y completadas, muestra un gráfico de productividad por semana, mes o año, la racha de días seguidos completando tareas y las próximas fechas límite. Cada tarea puede tener categoría, prioridad, fecha y hora límite, subtareas, archivos adjuntos y descripción con negrita, cursiva y tipo de letra. La aplicación incluye calendario con arrastrar y soltar, favoritos, notificaciones, perfil con foto, modo claro y oscuro, y un panel de administración para recuperar el acceso de usuarios.
-
-La interfaz (Next.js + React) se comunica con el backend (Express + TypeScript) mediante una API REST. El backend guarda usuarios, tareas, adjuntos y notificaciones en MongoDB Atlas. La sesión se mantiene con un token JWT en una cookie `httpOnly`.
-
-### 2. Tecnologías utilizadas
-
-| Capa | Tecnología | Uso |
-|---|---|---|
-| Servidor | Node.js 22 + Express 5 | API REST |
-| Lenguaje | TypeScript | Backend y frontend |
-| Base de datos | MongoDB Atlas + Mongoose | Usuarios, tareas, adjuntos y notificaciones |
-| Interfaz | React 19 + Next.js 16 (App Router) | Pantallas, rutas protegidas con `proxy.ts` y reenvío de `/api` al backend |
-| Estructura y estilos | HTML5 y CSS3 | Diseño propio, adaptable a móvil, claro y oscuro |
-| Seguridad | bcrypt (12 rondas), JSON Web Token, Helmet, express-rate-limit | Contraseñas, sesión, cabeceras y límite de intentos |
-| Despliegue | Vercel (frontend), Render (backend), MongoDB Atlas | Publicación en la nube |
-
-### 3. Evidencia de las funcionalidades implementadas
-
-| Requerimiento | Cómo se cumple | Dónde verlo |
-|---|---|---|
-| Registro con validación | Formulario con validación en el navegador y en el servidor: correo válido, contraseña de al menos 8 caracteres con letra y número, teléfono opcional | Captura 01 |
-| Inicio y cierre de sesión | Login con correo y contraseña; cierre de sesión desde el menú | Captura 02 |
-| Contraseñas con hash | bcrypt con 12 rondas; en la base solo se guarda el hash | Captura de MongoDB Atlas (colección `users`) |
-| Autenticación | JWT en cookie `httpOnly`; el servidor consulta al usuario en cada petición | Captura 03 |
-| Rutas protegidas | Sin sesión, las páginas privadas redirigen al login y la API responde 401 | Abrir `/dashboard` sin sesión |
-| Separación de usuarios | Cada tarea guarda su `user`; todas las consultas filtran por el usuario de la sesión y una tarea ajena responde 404 | Captura de MongoDB Atlas (colección `tasks`, campo `user`) |
-| Crear, ver, editar, completar y eliminar tareas | Listado con estado, edición de título y descripción, casilla para completar y confirmación al eliminar | Capturas 04, 05 y 06 |
-| Dashboard con pendientes y completadas | Tarjetas de resumen, gráfico, racha y próximas fechas límite | Captura 03 |
-| Mensajes de confirmación y navegación | Avisos al crear, editar y eliminar; diálogo de confirmación; menú lateral | Capturas 04 y 06 |
-| Interfaz adaptable a móvil | Menú desplegable y diseño fluido en pantallas pequeñas | Captura 11 |
-| Variables de entorno | `backend/.env` y `frontend/.env.local`, excluidos del repositorio; el proyecto incluye `.env.example` | Archivos `.env.example` |
-| API REST y errores | Rutas por recurso, códigos HTTP y mensajes de error coherentes | Tabla de la API más abajo |
-| Preparado para producción | `npm run build` y `npm start`; variables para Render y Vercel | Sección Producción |
-| Aplicación publicada | Frontend en Vercel, backend en Render y datos en MongoDB Atlas | Sección Enlaces |
-| Next.js (punto adicional) | App Router, rutas protegidas con `proxy.ts` y reenvío de `/api` al backend | Carpeta `frontend` |
-
-### 4. Base de datos (MongoDB Atlas)
-
-Los datos se almacenan en MongoDB Atlas (la base es la que indica `MONGODB_URI`), con estas colecciones:
-
-- **`users`**: correo (único), nombre, teléfono opcional (único), `passwordHash` (bcrypt), rol, estado activo, `mustChangePassword`, foto y preferencias.
-- **`tasks`**: título, descripción, categoría, prioridad, fecha límite, estado, favorita, subtareas y el campo `user` que la vincula con su creador.
-- **`attachments`**: archivos adjuntos de cada tarea (con su `user` y su `task`).
-- **`notifications`**: avisos de cada usuario.
-
-
+ 
+Gestor personal de tareas **Full Stack**: API REST en Node.js y TypeScript, interfaz en Next.js y React, y datos en MongoDB. Cada persona administra solo sus propias tareas, con subtareas, archivos adjuntos, calendario, notificaciones y un panel de administración para recuperar accesos.
+ 
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+ 
+**Demo:** [frontend-jair-9814.vercel.app](https://frontend-jair-9814.vercel.app/) · **API:** [task-flow-cvpm.onrender.com/api/health](https://task-flow-cvpm.onrender.com/api/health)
+ 
+> La API corre en el plan gratuito de Render: tras un rato sin uso, la primera petición puede tardar unos segundos en responder.
+ 
 ---
-
-## Instalación y ejecución local
-
-### Requisitos
-- Node.js 20.19 o superior
-- MongoDB local o una base gratuita en MongoDB Atlas
-
-### Instalación
-
+ 
+## Contenido
+ 
+- [Características](#características)
+- [Arquitectura](#arquitectura)
+- [Tecnologías](#tecnologías)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Modelo de datos](#modelo-de-datos)
+- [API REST](#api-rest)
+- [Seguridad](#seguridad)
+- [Recuperación de acceso por WhatsApp](#recuperación-de-acceso-por-whatsapp)
+- [Instalación y ejecución](#instalación-y-ejecución)
+- [Variables de entorno](#variables-de-entorno)
+- [Despliegue](#despliegue)
+ 
+---
+ 
+## Características
+ 
+**Cuenta y sesión**
+- Registro con correo (principal) y teléfono opcional; inicio y cierre de sesión.
+- Validación en el navegador y en el servidor.
+- Perfil con foto recortada en el navegador o la inicial del nombre; cambio de contraseña.
+ 
+**Tareas**
+- Crear, ver, editar, completar y eliminar, con estado visible.
+- Categoría, prioridad, fecha límite con hora opcional y favoritos.
+- Descripción con **negrita**, *cursiva* y tipo de letra.
+- Subtareas con progreso.
+- Adjuntos: PDF, Word, Excel, TXT e imágenes (hasta 10 por tarea, 5 MB cada uno).
+- Filtros por estado, categoría y prioridad; búsqueda y orden.
+ 
+**Dashboard**
+- Resumen de pendientes, vencidas y completadas.
+- Productividad por semana, mes o año.
+- Racha de días seguidos completando tareas.
+- Próximas fechas límite y avance por categoría.
+ 
+**Calendario y avisos**
+- Calendario mensual: se reprograma arrastrando una tarea a otro día.
+- Notificaciones por fecha límite cercana, tareas atrasadas, resumen de pendientes y tarea completada, con preferencias por tipo y avisos del navegador opcionales.
+- Búsqueda global (`Ctrl K`).
+ 
+**Administración**
+- Listado de usuarios con búsqueda por teléfono.
+- Clave temporal de un solo uso y cambio obligatorio al ingresar.
+- Activar y desactivar cuentas.
+ 
+**Interfaz**
+- Diseño propio, minimalista y adaptable a móvil, con modo claro, oscuro o según el sistema.
+ 
+---
+ 
+## Arquitectura
+ 
+```mermaid
+flowchart LR
+    U[Navegador] -->|HTML, JS| N
+    subgraph Vercel
+        N["Next.js 16 · React 19<br/>App Router · proxy.ts"]
+    end
+    N -->|"/api/* (rewrite)"| A
+    subgraph Render
+        A["Express 5 · TypeScript<br/>JWT · bcrypt · Helmet"]
+    end
+    A -->|Mongoose| D[("MongoDB Atlas")]
+```
+ 
+- **Frontend:** Next.js (App Router). Todas las páginas son de cliente y comparten un estado global con actualizaciones optimistas. `proxy.ts` redirige al login cuando no hay sesión, y `next.config.ts` reenvía `/api/*` al backend, de modo que el navegador solo habla con un dominio y la cookie de sesión es de primera parte.
+- **Backend:** API REST con Express. Cada petición pasa por un middleware de autenticación que lee el JWT de la cookie `httpOnly`, vuelve a cargar al usuario y comprueba que esté activo, que la sesión siga vigente y que no tenga un cambio de contraseña pendiente.
+- **Base de datos:** MongoDB con Mongoose. Los adjuntos se guardan en su propia colección, fuera del documento de la tarea.
+- **Notificaciones:** se generan al consultar la lista, sin tareas programadas, y se deduplican con una clave única por usuario.
+ 
+### Flujo de una petición
+ 
+```mermaid
+sequenceDiagram
+    participant C as Navegador
+    participant F as Next.js (Vercel)
+    participant B as Express (Render)
+    participant M as MongoDB
+    C->>F: PATCH /api/tasks/:id (cookie pf_token)
+    F->>B: reenvía la petición
+    B->>B: verifica JWT, usuario activo y versión de sesión
+    B->>M: busca la tarea { _id, user: sesión }
+    M-->>B: tarea del usuario o nada
+    B-->>C: 200 con la tarea, o 404 si no es suya
+```
+ 
+---
+ 
+## Tecnologías
+ 
+| Capa | Tecnología |
+|---|---|
+| Servidor | Node.js 22, Express 5 |
+| Lenguaje | TypeScript (backend y frontend) |
+| Base de datos | MongoDB Atlas, Mongoose 9 |
+| Interfaz | Next.js 16, React 19, HTML5 y CSS3 |
+| Autenticación | JSON Web Token en cookie `httpOnly`, bcrypt |
+| Protección | Helmet, express-rate-limit, validación propia de datos |
+| Despliegue | Vercel (frontend), Render (backend), MongoDB Atlas |
+ 
+---
+ 
+## Estructura del proyecto
+ 
+```
+.
+├── backend
+│   └── src
+│       ├── config/        entorno y conexión a MongoDB
+│       ├── models/        User, Task, Attachment, Notification
+│       ├── controllers/   auth, cuenta, tareas, adjuntos, estadísticas, notificaciones, admin
+│       ├── routes/        rutas de la API REST
+│       ├── middleware/    sesión, rol admin, límite de intentos, errores
+│       ├── services/      lógica de notificaciones
+│       ├── validators/    validación de datos de entrada
+│       ├── utils/         errores HTTP, tokens, utilidades
+│       ├── scripts/       makeAdmin.ts
+│       ├── app.ts
+│       └── server.ts
+└── frontend
+    ├── app/               páginas: login, registro, cambiar-clave y el grupo privado (app)
+    ├── components/        interfaz (tareas, panel lateral, calendario, gráfico, avisos…)
+    ├── lib/               cliente de la API, estado global, formatos y tema
+    ├── proxy.ts           protección de rutas privadas
+    └── next.config.ts     reenvío de /api al backend
+```
+ 
+---
+ 
+## Modelo de datos
+ 
+| Colección | Contenido principal |
+|---|---|
+| `users` | correo único, nombre, teléfono opcional único, `passwordHash`, rol, `active`, `mustChangePassword`, `tokenVersion`, foto, preferencias |
+| `tasks` | título, descripción, categoría, prioridad, fecha límite, estado, favorita, subtareas y `user` (propietario) |
+| `attachments` | nombre, tipo, tamaño, contenido, `task` y `user` |
+| `notifications` | tipo, mensaje, leída, clave de deduplicación y `user`; caducan a los 30 días |
+ 
+---
+ 
+## API REST
+ 
+Todas las rutas, salvo registro, inicio de sesión y `health`, exigen sesión.
+ 
+| Ruta | Descripción |
+|---|---|
+| `GET /api/health` | Estado del servicio |
+| `POST /api/auth/register`, `/login`, `/logout` · `GET /api/auth/me` | Registro y sesión |
+| `POST /api/auth/change-password` | Cambio de contraseña (obligatorio con clave temporal) |
+| `PATCH /api/account/profile`, `/settings` | Perfil, foto y preferencias |
+| `GET/POST /api/tasks` · `GET/PATCH/DELETE /api/tasks/:id` | Tareas |
+| `POST /api/tasks/:id/subtasks` · `PATCH/DELETE …/:subId` | Subtareas |
+| `GET/POST /api/tasks/:id/attachments` · `GET/DELETE …/:attId` | Adjuntos |
+| `GET /api/stats?range=week\|month\|year` | Dashboard y racha |
+| `GET /api/notifications` · `POST …/read-all` · `PATCH …/:id/read` | Notificaciones |
+| `GET /api/admin/users?q=` · `POST …/:id/temp-password` · `PATCH …/:id/active` | Solo administradores |
+ 
+Los errores responden con el código HTTP correspondiente y un cuerpo `{ "message": "…" }`.
+ 
+---
+ 
+## Seguridad
+ 
+- **Contraseñas:** bcrypt con 12 rondas. El hash nunca sale del servidor y se excluye de las consultas por defecto.
+- **Sesión:** JWT firmado (HS256) en cookie `httpOnly` y `SameSite=Lax`. El token incluye una versión de sesión: cambiar la clave o desactivar la cuenta invalida las sesiones abiertas al instante.
+- **Aislamiento de datos:** cada consulta filtra por el usuario de la sesión. Una tarea o archivo ajeno responde 404.
+- **Roles:** las rutas de administración exigen rol `admin`, y un administrador no puede modificar a otro.
+- **Clave temporal:** generada con `crypto.randomInt`, de un solo uso, guardada como hash y mostrada una única vez.
+- **Validación:** los datos se validan en cliente y servidor; el teléfono se normaliza y es único.
+- **Adjuntos:** se verifican por extensión y por los bytes reales del archivo; solo las imágenes se sirven en línea, el resto como descarga.
+- **Texto enriquecido:** las descripciones se guardan como texto y se dibujan sin HTML, sin riesgo de inyección.
+- **Abuso:** límite de intentos en acceso y registro, y cabeceras de seguridad con Helmet.
+- **Secretos:** solo en variables de entorno; `.env` y `.env.local` están fuera del repositorio.
+ 
+---
+ 
+## Recuperación de acceso por WhatsApp
+ 
+No requiere APIs de pago ni envíos automáticos.
+ 
+1. En el inicio de sesión, **¿Olvidaste tu contraseña? Pedir ayuda** abre `wa.me` con un mensaje prellenado hacia el número del administrador.
+2. El mensaje llega desde el número real de la persona, lo que verifica que el teléfono es suyo.
+3. En **Administración** se busca al usuario por teléfono y se pulsa **Generar clave temporal**. La clave se muestra una sola vez para copiarla y enviarla por WhatsApp.
+4. Al entrar con esa clave, la persona queda en la pantalla **Cambiar contraseña** hasta crear una propia; el backend rechaza cualquier otra ruta mientras tanto.
+ 
+---
+ 
+## Instalación y ejecución
+ 
+**Requisitos:** Node.js 20.19 o superior y MongoDB (local o Atlas).
+ 
 ```bash
 npm run instalar
-cp backend/.env.example backend/.env          # en Windows: copy
+cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 ```
-
-En `backend/.env` completa `MONGODB_URI` y `JWT_SECRET` (genera uno con
-`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`).
-
-### Ejecutar (dos terminales)
-
+ 
+Completa `MONGODB_URI` y `JWT_SECRET` en `backend/.env` (puedes generar el secreto con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`). Luego, en dos terminales:
+ 
 ```bash
 npm run api    # http://localhost:4000
 npm run web    # http://localhost:3000
 ```
-
-### Crear el administrador
-
-1. Regístrate normalmente en la aplicación.
-2. Convierte esa cuenta en administrador (con el backend configurado y MongoDB accesible):
-
+ 
+**Crear un administrador:** regístrate en la aplicación y ejecuta
+ 
 ```bash
 npm run admin -- tu-correo@ejemplo.com
 ```
-
-Al volver a entrar verás **Administración** en el menú lateral.
-
-### Recuperación de acceso por WhatsApp
-
-1. En `frontend/.env.local` define `NEXT_PUBLIC_ADMIN_WHATSAPP` con tu número (solo dígitos, con código de país, ej. `51987654321`). Con eso aparece en el inicio de sesión el enlace **¿Olvidaste tu contraseña? Pedir ayuda**, que abre `wa.me` con un mensaje prellenado.
-2. El mensaje te llega desde el número real del usuario. En **Administración** buscas por teléfono y pulsas **Generar clave temporal**.
-3. Se muestra la clave **una sola vez** para copiarla y enviarla por WhatsApp. En la base solo se guarda su hash.
-4. Al entrar con esa clave, el usuario queda bloqueado en la pantalla **Cambiar contraseña** (`mustChangePassword`) hasta crear una propia. El backend también rechaza cualquier otra ruta mientras tanto.
-
-Generar una clave temporal cierra las sesiones abiertas de ese usuario. Un administrador no puede modificar a otro administrador.
-
-### Producción
-
+ 
+---
+ 
+## Variables de entorno
+ 
+**`backend/.env`**
+ 
+| Variable | Descripción |
+|---|---|
+| `NODE_ENV` | `development` o `production` |
+| `PORT` | Puerto del servidor (4000 por defecto) |
+| `MONGODB_URI` | Cadena de conexión de MongoDB |
+| `JWT_SECRET` | Secreto de firma, mínimo 32 caracteres |
+| `JWT_EXPIRES_HOURS` | Duración de la sesión en horas |
+| `COOKIE_SECURE` | `true` solo con HTTPS (en producción es `true` por defecto) |
+| `TRUST_PROXY` | Proxys delante del backend (`1` en Render) |
+ 
+**`frontend/.env.local`**
+ 
+| Variable | Descripción |
+|---|---|
+| `BACKEND_URL` | URL del backend; Next.js reenvía `/api/*` hacia ella |
+| `NEXT_PUBLIC_ADMIN_WHATSAPP` | Número del administrador (solo dígitos, con código de país) |
+ 
+Ambas se leen al compilar el frontend: si cambian, hay que volver a desplegar.
+ 
+---
+ 
+## Despliegue
+ 
 ```bash
-cd backend && npm run build && npm start
+cd backend  && npm run build && npm start
 cd frontend && npm run build && npm start
 ```
-
-Despliegue sugerido:
-- **MongoDB Atlas:** crea el clúster y copia la cadena de conexión.
-- **Backend (Render, Railway u otro):** carpeta `backend`; build `npm install --include=dev && npm run build`; start `npm start`. Variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `TRUST_PROXY=1`.
-- **Frontend (Vercel):** carpeta `frontend`. Variables: `BACKEND_URL` (URL pública del backend) y `NEXT_PUBLIC_ADMIN_WHATSAPP`. Si las cambias, vuelve a desplegar: se leen al compilar.
-
-## Funciones
-
-- Registro con **correo** (principal) y **teléfono opcional**; inicio y cierre de sesión.
-- Dashboard con vista **semana / mes / año**, gráfico de productividad y **racha** de días seguidos.
-- Tareas con categoría, prioridad, fecha límite, **favoritos**, **subtareas**, **adjuntos** (PDF, Word, Excel, TXT, imágenes; 10 por tarea, 5 MB cada uno) y descripción con **negrita**, *cursiva* y tipo de letra.
-- **Calendario** con arrastrar y soltar para reprogramar. Fecha límite con hora opcional.
-- **Notificaciones** (campana y avisos del navegador): fecha límite cercana (48 h), tareas atrasadas, resumen diario de pendientes y tarea completada. Se configuran en Configuración.
-- Perfil con foto (o inicial), cambio de contraseña y teléfono.
-- Modo **claro, oscuro o según el sistema**.
-- Panel de **administración**: buscador por teléfono, clave temporal y activar/desactivar cuentas.
-
-## Estructura del proyecto
-
-```
-backend/src
-  config/       entorno y conexión a MongoDB
-  models/       User, Task, Attachment, Notification
-  controllers/  auth, cuenta, tareas, adjuntos, notificaciones, estadísticas, admin
-  routes/       rutas de la API REST
-  middleware/   sesión, rol admin, límite de intentos, errores
-  services/     lógica de notificaciones
-  validators/   validación de datos
-  scripts/      makeAdmin.ts
-frontend
-  app/          páginas (login, registro, cambiar-clave y el grupo privado (app))
-  components/   interfaz
-  lib/          API, estado, formatos, tema
-  proxy.ts      protección de páginas privadas
-```
-
-## API REST (resumen)
-
-| Ruta | Descripción |
+ 
+| Servicio | Configuración |
 |---|---|
-| `POST /api/auth/register`, `/login`, `/logout`, `/change-password`; `GET /api/auth/me` | Cuenta y sesión |
-| `PATCH /api/account/profile`, `/settings` | Perfil, foto y preferencias |
-| `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id` | Tareas |
-| `POST /api/tasks/:id/subtasks`, `PATCH/DELETE .../:subId` | Subtareas |
-| `GET/POST /api/tasks/:id/attachments`, `GET/DELETE .../:attId` | Adjuntos |
-| `GET /api/stats?range=week\|month\|year` | Dashboard y racha |
-| `GET /api/notifications`, `POST .../read-all`, `PATCH .../:id/read` | Avisos |
-| `GET /api/admin/users?q=`, `POST .../:id/temp-password`, `PATCH .../:id/active` | Solo administradores |
-
-## Seguridad
-
-- Contraseñas con bcrypt (12 rondas); el hash nunca sale del servidor.
-- JWT en cookie `httpOnly` y `SameSite=Lax`; el backend consulta al usuario en cada petición, así que desactivar una cuenta o cambiar su clave surte efecto al instante.
-- Cada consulta filtra por el usuario de la sesión: una tarea o archivo ajeno responde 404.
-- Validación en cliente y servidor, límite de intentos de acceso, cabeceras con Helmet.
-- Los adjuntos se validan por extensión y contenido real, y se sirven sin interpretarlos como página.
-- La descripción se guarda como texto y se dibuja sin HTML, sin riesgo de inyección.
-- Credenciales solo en `.env`, excluidos del repositorio.
+| **MongoDB Atlas** | Clúster gratuito, usuario de base de datos y acceso de red permitido para el backend |
+| **Render** (backend) | Carpeta `backend`; build `npm install --include=dev && npm run build`; start `npm start`; variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `TRUST_PROXY=1` |
+| **Vercel** (frontend) | Carpeta `frontend`; variables: `BACKEND_URL` y `NEXT_PUBLIC_ADMIN_WHATSAPP` |
+ 
