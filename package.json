@@ -1,0 +1,11 @@
+{
+  "name": "proyectofinal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "instalar": "npm install --prefix backend && npm install --prefix frontend",
+    "api": "npm run dev --prefix backend",
+    "web": "npm run dev --prefix frontend",
+    "admin": "npm run admin --prefix backend --"
+  }
+}
