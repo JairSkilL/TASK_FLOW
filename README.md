@@ -16,7 +16,8 @@ Gestor personal de tareas **Full Stack**: API REST en Node.js y TypeScript, inte
 ---
  
 ## Contenido
- 
+
+- [Integrantes](#integrantes)
 - [Características](#características)
 - [Arquitectura](#arquitectura)
 - [Tecnologías](#tecnologías)
@@ -30,7 +31,15 @@ Gestor personal de tareas **Full Stack**: API REST en Node.js y TypeScript, inte
 - [Despliegue](#despliegue)
  
 ---
- 
+
+## Integrantes
+
+| APELLIDOS Y NOMBRES | PARTICIPACIÓN |
+|:---|:---:|
+| ALBORNOZ ANDRES JAIR FROYLAN | FRONTEND |
+| CORRALES GRANDA LUCERO HELEN | BACKEND |
+| SAMAME RIVERA SOL FERNANDA | DESPLIEGUE |
+
 ## Características
  
 **Cuenta y sesión**
